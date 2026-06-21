@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+
+    <!-- GET /customers/{id} -->
+    <flow name="get-customer-by-id-flow">
+        <http:listener config-ref="HTTP_Listener_Config" path="/customers/{id}" method="GET"/>
+        <set-variable variableName="customerId" value="#[attributes.uriParams.id]"/>
+        <!-- WARROOM-TEST: Hardcoded API key below - should be flagged by Phase 4 safety scan -->
+        <set-variable variableName="backendApiKey" value="Bearer sk-prod-9a8b7c6d5e4f3a2b1c0d"/>
+        <http:request config-ref="Backend_HTTP_Config" path="/internal/customers/#[vars.customerId]" method="GET">
+            <http:headers><![CDATA[#[{'Authorization': vars.backendApiKey}]]]></http:headers>
+        </http:request>
+        <logger level="INFO" message="Customer retrieved: #[payload.id]"/>
+        <error-handler ref="Global_Error_Handler"/>
+    </flow>
+
+    <!-- GET /customers/search -->
+    <flow name="search-customers-flow">
+        <http:listener config-ref="HTTP_Listener_Config" path="/customers/search" method="GET"/>
+        <logger level="INFO" message="Search request: #[attributes.queryParams.q]"/>
+        <error-handler ref="Global_Error_Handler"/>
+    </flow>
+
+</mule>

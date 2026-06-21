@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+        http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd">
+
+    <!-- WARROOM-TEST: prod-secure.yaml is intentionally MISSING from this repo -->
+    <secure-properties:config name="Secure_Properties_Config"
+        file="properties/${mule.env}-secure.yaml"
+        key="${secure.key}"
+        doc:name="Secure Properties Config"/>
+
+    <configuration-properties file="properties/${mule.env}.yaml" doc:name="Config Properties"/>
+
+    <http:listener-config name="HTTP_Listener_Config">
+        <http:listener-connection host="0.0.0.0" port="${http.port}"/>
+    </http:listener-config>
+
+    <http:request-config name="Backend_HTTP_Config">
+        <http:request-connection host="${backend.host}" port="${backend.port}" protocol="HTTPS"/>
+    </http:request-config>
+
+    <error-handler name="Global_Error_Handler">
+        <on-error-propagate type="HTTP:CONNECTIVITY">
+            <set-payload value='{"error": "Backend unavailable"}'/>
+        </on-error-propagate>
+        <on-error-propagate type="ANY">
+            <set-payload value='{"error": "Internal server error"}'/>
+        </on-error-propagate>
+    </error-handler>
+
+</mule>

@@ -1,0 +1,19 @@
+# WARROOM-TEST S1: mule.env is intentionally set to 'uat' (wrong for production)
+# Phase 2 check should detect this as BLOCKED
+http:
+  port: "8081"
+
+mule:
+  env: "uat"
+
+api:
+  autodiscovery:
+    id: "18542371"
+
+backend:
+  host: "internal-backend.prod.company.com"
+  port: "443"
+
+client:
+  id: "prod-client-id-abc123"
+  secret: "${secure::client.secret}"

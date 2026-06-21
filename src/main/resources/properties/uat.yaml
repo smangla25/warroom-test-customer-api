@@ -1,0 +1,17 @@
+http:
+  port: "8081"
+
+mule:
+  env: "uat"
+
+api:
+  autodiscovery:
+    id: "18542100"
+
+backend:
+  host: "internal-backend.uat.company.com"
+  port: "443"
+
+client:
+  id: "uat-client-id-xyz789"
+  secret: "${secure::client.secret}"
